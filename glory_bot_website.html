@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GLORY BOT | Free Fire Guild Dashboard</title>
+<style>
+:root{--bg:#08090c;--panel:#12151b;--line:#282d37;--gold:#f5c542;--muted:#9ba3b1;--white:#f5f6f8}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#20202a 0,#08090c 42%);color:var(--white);font:15px system-ui,Arial,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px 5%;border-bottom:1px solid var(--line);background:#090a0de8;position:sticky;top:0}
+.logo{font-weight:900;letter-spacing:2px;color:var(--gold);font-size:22px}.tag{color:var(--muted);font-size:12px}
+nav{display:flex;gap:10px}button{cursor:pointer;border:1px solid var(--line);background:#1a1d24;color:var(--white);padding:10px 14px;border-radius:9px;font-weight:700}button.active,.primary{background:var(--gold);color:#17130a;border-color:var(--gold)}
+main{max-width:1050px;margin:30px auto;padding:0 18px}.hero{padding:25px;border:1px solid #4a3c18;border-radius:18px;background:linear-gradient(120deg,#211c0d,#12151b 65%);display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+h1{font-size:clamp(30px,6vw,48px);margin:5px 0;color:var(--gold)}h2{font-size:20px;margin:0 0 15px}.muted{color:var(--muted)}.guild{font-size:13px;color:#e8d9a5}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin:18px 0}.card,.section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}.number{font-size:26px;font-weight:900;color:var(--gold);margin-top:7px}
+.section{margin-top:18px;overflow:hidden}.section-head{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;min-width:450px}th,td{text-align:left;padding:13px 10px;border-bottom:1px solid var(--line)}th{color:var(--gold);font-size:12px;text-transform:uppercase}td:first-child{font-weight:800}.table-wrap{overflow-x:auto}
+input{background:#090b10;color:white;border:1px solid var(--line);padding:11px;border-radius:8px;width:100%;margin:5px 0 12px}
+label{font-size:12px;color:var(--muted)}.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.hidden{display:none}.notice{border-left:3px solid var(--gold);padding:10px 13px;background:#1a180f;color:#d9d1b7;border-radius:5px;font-size:13px;margin-top:14px}
+footer{text-align:center;color:var(--muted);padding:28px;font-size:12px}
+</style>
+</head>
+<body>
+<header><div><div class="logo">🏆 GLORY BOT</div><div class="tag">FREE FIRE INDIA • GUILD DASHBOARD</div></div><nav><button class="active" id="publicTab" onclick="show('public')">Public</button><button id="adminTab" onclick="show('admin')">Admin</button></nav></header>
+<main>
+<section id="public">
+<div class="hero"><div><div class="guild">GUILD ID: 3058141425</div><h1>GLORY LEADERBOARD</h1><div class="muted">Track your guild's daily progress</div></div><div><div class="tag">REGION</div><strong>🇮🇳 INDIA</strong></div></div>
+<div class="cards"><div class="card"><div class="muted">Guild Glory</div><div class="number" id="total">0</div></div><div class="card"><div class="muted">Tracked Members</div><div class="number" id="members">0</div></div><div class="card"><div class="muted">Last Updated</div><div class="number" style="font-size:17px" id="updated">Not yet</div></div></div>
+<div class="section"><div class="section-head"><h2>🏆 Member Rankings</h2><span class="tag">DAILY GLORY</span></div><div class="table-wrap"><table><thead><tr><th>Rank</th><th>Player</th><th>UID</th><th>Glory</th></tr></thead><tbody id="rows"><tr><td colspan="4" class="muted">No member records yet. Admin can add records.</td></tr></tbody></table></div></div>
+<div class="notice">This is a starter dashboard. It does not fetch live Free Fire data yet. Glory values appear after an admin adds verified records.</div>
+</section>
+<section id="admin" class="hidden">
+<div class="hero"><div><div class="guild">CONTROL CENTER</div><h1>ADMIN PANEL</h1><div class="muted">Manage member leaderboard records</div></div><span class="tag">LOCAL DEMO</span></div>
+<div class="section" id="login"><h2>Admin Login</h2><label>Demo password (change before publishing)</label><input id="pass" type="password" placeholder="Enter demo password"><button class="primary" onclick="login()">Login</button><div class="tag" style="margin-top:10px">Demo password: glory123</div></div>
+<div class="section hidden" id="manage"><h2>Add / update member</h2><div class="formgrid"><div><label>Player name</label><input id="name" placeholder="Player name"></div><div><label>Player UID</label><input id="uid" placeholder="UID"></div><div><label>Daily glory</label><input id="glory" type="number" min="0" placeholder="Glory points"></div></div><button class="primary" onclick="addMember()">Save member</button> <button onclick="logout()">Logout</button><div class="notice">Demo admin changes are saved only in this browser. A real public admin system needs server-side authentication and a database.</div></div>
+</section>
+</main><footer>GLORY BOT • Black & Gold Edition</footer>
+<script>
+let data=JSON.parse(localStorage.getItem('gloryMembers')||'[]');
+function render(){let sorted=[...data].sort((a,b)=>b.glory-a.glory);document.getElementById('total').textContent=sorted.reduce((s,x)=>s+x.glory,0).toLocaleString();document.getElementById('members').textContent=sorted.length;document.getElementById('updated').textContent=localStorage.getItem('gloryUpdated')||'Not yet';document.getElementById('rows').innerHTML=sorted.length?sorted.map((x,i)=>`<tr><td>#${i+1}</td><td>${esc(x.name)}</td><td>${esc(x.uid)}</td><td>${Number(x.glory).toLocaleString()}</td></tr>`).join(''):'<tr><td colspan="4" class="muted">No member records yet. Admin can add records.</td></tr>'}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function show(which){document.getElementById('public').classList.toggle('hidden',which!=='public');document.getElementById('admin').classList.toggle('hidden',which!=='admin');document.getElementById('publicTab').classList.toggle('active',which==='public');document.getElementById('adminTab').classList.toggle('active',which==='admin')}
+function login(){if(document.getElementById('pass').value==='glory123'){document.getElementById('login').classList.add('hidden');document.getElementById('manage').classList.remove('hidden')}else alert('Incorrect demo password')}
+function logout(){document.getElementById('manage').classList.add('hidden');document.getElementById('login').classList.remove('hidden');document.getElementById('pass').value=''}
+function addMember(){let name=document.getElementById('name').value.trim(),uid=document.getElementById('uid').value.trim(),glory=Number(document.getElementById('glory').value);if(!name||!uid||!Number.isFinite(glory)||glory<0){alert('Please enter a name, UID and valid glory.');return}let old=data.find(x=>x.uid===uid);if(old){old.name=name;old.glory=glory}else data.push({name,uid,glory});localStorage.setItem('gloryMembers',JSON.stringify(data));let now=new Date();localStorage.setItem('gloryUpdated',now.toLocaleString());['name','uid','glory'].forEach(id=>document.getElementById(id).value='');render();alert('Saved in this browser.')}
+render();
+</script>
+</body></html>
